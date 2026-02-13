@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOGIN ACCESS - SILVER EDITION</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=VT323&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  
+  <style>
+    /* ================= RESET & BASE ================= */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+        --silver-glow: #ffffff;
+        --silver-dim: #b0b0b0;
+        --bg-dark: #050505;
+        --accent-glow: rgba(255, 255, 255, 0.4);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-dark);
+      color: #E0E0E0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ================= BACKGROUND VIDEO ================= */
+    #bg-video {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        min-width: 100%;
+        min-height: 100%;
+        z-index: -2;
+        object-fit: cover;
+        filter: grayscale(1) brightness(0.5);
+    }
+
+    #bg-overlay {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: radial-gradient(circle at center, rgba(20,20,20,0.4) 0%, rgba(0,0,0,0.9) 100%);
+        z-index: -1;
+        backdrop-filter: blur(8px);
+    }
+
+    /* ================= WRAPPERS ================= */
+    .view-container {
+        width: 100%;
+        max-width: 400px;
+        padding: 25px;
+        position: relative;
+        z-index: 10;
+        display: none;
+        animation: slideUp 1s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    .view-container.active { display: block; }
+
+    @keyframes slideUp { 
+        from { opacity: 0; transform: translateY(40px) scale(0.95); } 
+        to { opacity: 1; transform: translateY(0) scale(1); } 
+    }
+
+    /* ================= LUXURY CONTAINER ================= */
+    .login-container {
+        background: rgba(15, 15, 15, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 40px;
+        padding: 45px 30px;
+        text-align: center;
+        box-shadow: 0 25px 50px rgba(0,0,0,0.5), inset 0 0 20px rgba(255,255,255,0.02);
+        position: relative;
+        backdrop-filter: blur(20px);
+    }
+
+    .profile-img {
+        width: 100px;
+        height: 100px;
+        border-radius: 35px; /* Squircle style */
+        object-fit: cover;
+        border: 2px solid var(--silver-glow);
+        box-shadow: 0 0 30px var(--accent-glow);
+        margin-bottom: 20px;
+        transform: rotate(-3deg);
+    }
+
+    .login-title {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 26px;
+        font-weight: 900;
+        color: #fff;
+        margin-bottom: 5px;
+        letter-spacing: 2px;
+        text-shadow: 0 0 15px var(--accent-glow);
+    }
+
+    .login-subtitle {
+        font-size: 11px;
+        color: var(--silver-dim);
+        margin-bottom: 35px;
+        text-transform: uppercase;
+        letter-spacing: 4px;
+        font-weight: 600;
+    }
+
+    /* ================= MODERN BUTTONS ================= */
+    .submit-btn {
+        width: 100%;
+        padding: 14px 18px;
+        margin-bottom: 18px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 22px;
+        color: #fff;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        text-decoration: none;
+        outline: none;
+        justify-content: space-between;
+    }
+
+    .submit-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: var(--silver-glow);
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    }
+
+    .btn-icon-box {
+        width: 48px;
+        height: 48px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 18px;
+        font-size: 20px;
+        transition: 0.3s;
+    }
+
+    .icon-login { background: #fff; color: #000; box-shadow: 0 0 15px rgba(255,255,255,0.3); }
+    .icon-key { background: rgba(255, 255, 255, 0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+
+    .btn-content { flex-grow: 1; text-align: left; display: flex; flex-direction: column; }
+    .btn-label { font-size: 16px; font-weight: 800; color: #fff; }
+    .btn-desc { font-size: 10px; color: var(--silver-dim); font-weight: 500; text-transform: uppercase; }
+    .btn-arrow { color: var(--silver-glow); font-size: 14px; opacity: 0.5; }
+
+    /* ================= INPUT FIELDS ================= */
+    .input-field-group { position: relative; margin-bottom: 22px; text-align: left; }
+    .input-style {
+        width: 100%; padding: 18px 50px; background: rgba(0,0,0,0.4);
+        border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; color: #fff;
+        font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; outline: none; transition: 0.3s;
+    }
+    .input-style:focus { border-color: #fff; box-shadow: 0 0 20px rgba(255,255,255,0.1); }
+    .input-icon { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: var(--silver-glow); font-size: 18px; }
+    .toggle-pass { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); color: #666; cursor: pointer; }
+
+    /* ================= VIDEO WRAP ================= */
+    .video-wrap {
+        position: relative; width: 100%; margin: 0 0 25px 0;
+        height: 120px; overflow: hidden; border-radius: 25px;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    .video-wrap video {
+        width: 100%; height: 100%; object-fit: cover; filter: brightness(0.7) grayscale(0.5);
+    }
+
+    /* ================= LOADING SCREEN ================= */
+    .loading-screen {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: #000; z-index: 9999; display: none;
+        flex-direction: column; justify-content: center; align-items: center;
+    }
+    .loading-video { width: 100%; max-width: 500px; border-radius: 20px; filter: contrast(1.2) brightness(1.2); }
+    .loading-text { font-family: 'Orbitron', sans-serif; font-size: 22px; color: #fff; font-weight: 900; letter-spacing: 8px; margin-top: 30px; text-shadow: 0 0 20px #fff; }
+    .sidebar-loading { width: 250px; height: 2px; background: rgba(255,255,255,0.1); border-radius: 10px; margin-top: 25px; overflow: hidden; }
+    .sidebar-fill { height: 100%; width: 0%; background: #fff; box-shadow: 0 0 20px #fff; animation: fillSidebar 10s linear forwards; }
+    @keyframes fillSidebar { 0% { width: 0%; } 100% { width: 100%; } }
+
+    #customPopup {
+        position: fixed; top: 30px; left: 50%; transform: translateX(-50%);
+        background: rgba(255, 255, 255, 0.95); color: #000; padding: 12px 30px;
+        border-radius: 50px; z-index: 10000; display: none;
+        font-family: 'Plus Jakarta Sans'; font-weight: 800;
+        box-shadow: 0 10px 30px rgba(255, 255, 255, 0.3);
+        animation: slideDown 0.5s ease;
+    }
+    @keyframes slideDown { from { transform: translate(-50%, -50px); } to { transform: translate(-50%, 0); } }
+
+    .user-info-section { margin: 25px 0; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px; }
+    #realtime-clock { font-size: 42px; font-weight: 900; letter-spacing: -1px; color: #fff; }
+    #realtime-info { color: var(--silver-dim); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; }
+    .copyright { margin-top: 20px; font-size: 9px; color: #444; font-family: 'Orbitron'; letter-spacing: 3px; }
+  </style>
+</head>
+<body>
+
+  <audio id="bg-music" autoplay loop playsinline>
+    <source src="https://h.top4top.io/m_3632finac1.mp3" type="audio/mp3">
+  </audio>
+
+  <audio id="loading-music" playsinline>
+    <source src="https://files.catbox.moe/hy1swu.mp3" type="audio/mp3">
+  </audio>
+
+  <video id="bg-video" autoplay muted loop playsinline>
+    <source src="https://b.top4top.io/m_36439tsme1.mp4" type="video/mp4">
+  </video>
+  <div id="bg-overlay"></div>
+
+  <div id="customPopup">Buy Access Di @sanzsukayapping</div>
+
+  <div id="view-home" class="view-container">
+    <div class="login-container">
+        <img src="https://g.top4top.io/p_3645mp9uy1.jpg" alt="Profile" class="profile-img">
+        <h2 class="login-title">Xphantom V6</h2>
+        <p class="login-subtitle">Access Gateway</p>
+        
+        <div class="video-wrap">
+          <video id="myVideo" autoplay muted loop playsinline>
+            <source src="https://g.top4top.io/m_364475at51.mp4" type="video/mp4">
+          </video>
+        </div>
+        
+        <button class="submit-btn" id="btnLoginNav">
+            <div class="btn-icon-box icon-login">
+                <i class="fas fa-bolt"></i>
+            </div>
+            <div class="btn-content">
+                <span class="btn-label">System Entry</span>
+                <span class="btn-desc">Biometric Security</span>
+            </div>
+            <i class="fas fa-chevron-right btn-arrow"></i>
+        </button>
+    
+        <a href="http://t.me/sanzsukayapping" target="_blank" style="text-decoration: none;">
+            <div class="submit-btn">
+                <div class="btn-icon-box icon-key">
+                    <i class="fab fa-telegram-plane"></i>
+                </div>
+                <div class="btn-content">
+                    <span class="btn-label">Get VVIP Key</span>
+                    <span class="btn-desc">Request Access</span>
+                </div>
+                <i class="fas fa-arrow-up-right-from-square btn-arrow"></i>
+            </div>
+        </a>
+
+        <div class="user-info-section">
+            <div id="realtime-clock">00:00</div>
+            <div id="realtime-info">
+                <span id="realtime-day"></span> &bull; <span id="realtime-date"></span>
+            </div>
+        </div>
+        <div class="copyright">XPHANTOM INTERACTIVE &copy; 2026</div>
+    </div>
+  </div>
+
+  <div id="view-login" class="view-container">
+    <div class="login-container">
+      <div class="video-wrap">
+          <video autoplay muted loop playsinline>
+            <source src="https://a.top4top.io/m_3644qg30k1.mp4" type="video/mp4">
+          </video>
+        </div>
+        <h2 class="login-title">VERIFY</h2>
+        <p class="login-subtitle">Credentials Required</p>
+        
+        <form method="POST" action="/auth" id="serverForm" style="display:none;">
+            <input type="text" name="username" id="realUser">
+            <input type="text" name="key" id="realPass">
+        </form>
+
+        <div class="input-field-group">
+            <i class="fas fa-user-shield input-icon"></i>
+            <input type="text" id="visUser" class="input-style" placeholder="Username">
+        </div>
+
+        <div class="input-field-group">
+            <i class="fas fa-unlock-alt input-icon"></i>
+            <input type="password" id="visPass" class="input-style" placeholder="Access Key">
+            <i class="fas fa-eye-slash toggle-pass" id="toggleBtn"></i>
+        </div>
+
+        <button class="submit-btn" id="btnLoginSubmit" style="justify-content: center; background: #fff; color:#000; border:none; padding:18px;">
+            <span class="btn-label" style="color:#000">AUTHENTICATE</span>
+        </button>
+
+        <button class="submit-btn" id="btnBackToHome" style="margin-top: 10px; border:none; background:none; justify-content:center;">
+            <span class="btn-desc" style="color:#666"><i class="fas fa-arrow-left"></i> Return to Base</span>
+        </button>
+        <div class="copyright">AES-256 BIT ENCRYPTION</div>
+    </div>
+  </div>
+
+  <div id="loadingScreen" class="loading-screen">
+    <video class="loading-video" id="successVideo" playsinline loop muted>
+        <source src="https://l.top4top.io/m_36328mdy31.mp4" type="video/mp4">
+    </video>
+    <div class="loading-text">XPHANTOM LOADING...</div>
+    <div class="sidebar-loading"><div class="sidebar-fill"></div></div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const viewHome = document.getElementById('view-home');
+        const viewLogin = document.getElementById('view-login');
+        const loadingScreen = document.getElementById('loadingScreen');
+        const video = document.getElementById('successVideo');
+        const bgMusic = document.getElementById('bg-music');
+        const loadingMusic = document.getElementById('loading-music');
+        const btnLoginNav = document.getElementById('btnLoginNav');
+        const btnLoginSubmit = document.getElementById('btnLoginSubmit');
+        const visUser = document.getElementById('visUser');
+        const visPass = document.getElementById('visPass');
+        const toggleBtn = document.getElementById('toggleBtn');
+        const popup = document.getElementById('customPopup');
+        const serverForm = document.getElementById('serverForm');
+        const realUser = document.getElementById('realUser');
+        const realPass = document.getElementById('realPass');
+        const btnBackToHome = document.getElementById('btnBackToHome');
+
+        // MUSIC LOGIC
+        bgMusic.volume = 0.4;
+        loadingMusic.volume = 1.0;
+
+        const startInteraction = () => {
+            bgMusic.play().catch(() => {});
+            document.removeEventListener('click', startInteraction);
+        };
+        document.addEventListener('click', startInteraction);
+
+        // NAVIGATION LOGIC
+        const urlParams = new URLSearchParams(window.location.search);
+        const serverMsg = urlParams.get('msg');
+        if(serverMsg) {
+            localStorage.removeItem('silentUser');
+            localStorage.removeItem('silentPass');
+            showPopup(decodeURIComponent(serverMsg));
+            viewLogin.style.display = 'block';
+            viewLogin.classList.add('active');
+        } else {
+            viewHome.classList.add('active');
+        }
+
+        btnLoginNav.addEventListener('click', () => {
+            const savedUser = localStorage.getItem('silentUser');
+            const savedPass = localStorage.getItem('silentPass');
+            if (savedUser && savedPass) {
+                realUser.value = savedUser; realPass.value = savedPass;
+                viewHome.style.display = 'none';
+                startLoadingSequence();
+            } else {
+                viewHome.style.display = 'none'; 
+                viewLogin.style.display = 'block';
+                setTimeout(() => viewLogin.classList.add('active'), 10);
+            }
+        });
+
+        toggleBtn.addEventListener('click', () => {
+            const type = visPass.getAttribute('type') === 'password' ? 'text' : 'password';
+            visPass.setAttribute('type', type);
+            toggleBtn.classList.toggle('fa-eye');
+            toggleBtn.classList.toggle('fa-eye-slash');
+        });
+
+        btnLoginSubmit.addEventListener('click', () => {
+            const u = visUser.value.trim();
+            const p = visPass.value.trim();
+            if(!u || !p) { showPopup("Isi Username & Password!"); return; }
+            localStorage.setItem('silentUser', u);
+            localStorage.setItem('silentPass', p);
+            realUser.value = u; realPass.value = p;
+            viewLogin.style.display = 'none';
+            startLoadingSequence();
+        });
+        
+        btnBackToHome.addEventListener('click', () => {
+            viewLogin.classList.remove('active');
+            viewLogin.style.display = 'none';
+            viewHome.style.display = 'block';
+            setTimeout(() => viewHome.classList.add('active'), 10);
+        });
+
+        function startLoadingSequence() {
+            // Berhenti musik home, mulai musik loading
+            bgMusic.pause();
+            loadingMusic.play().catch(e => console.log("Audio play failed:", e));
+            
+            loadingScreen.style.display = 'flex';
+            video.play().catch(() => {});
+            
+            // Submit form setelah 10 detik
+            setTimeout(() => { 
+                serverForm.submit(); 
+            }, 10000); 
+        }
+
+        function updateRealTime() {
+            const now = new Date();
+            const optionsDate = { day: 'numeric', month: 'long', year: 'numeric' };
+            const optionsDay = { weekday: 'long' };
+            document.getElementById('realtime-clock').innerText = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
+            document.getElementById('realtime-day').innerText = now.toLocaleDateString('id-ID', optionsDay);
+            document.getElementById('realtime-date').innerText = now.toLocaleDateString('id-ID', optionsDate);
+        }
+        setInterval(updateRealTime, 1000);
+        updateRealTime();
+
+        function showPopup(msg) {
+            popup.innerText = msg; popup.style.display = 'block';
+            setTimeout(() => { popup.style.display = 'none'; }, 3000);
+        }
+    });
+  </script>
+</body>
+    </html>
